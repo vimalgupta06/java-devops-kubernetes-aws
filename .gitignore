@@ -1,0 +1,22 @@
+# Java and Maven
+Java-Login-App/target/
+*.class
+*.log
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Terraform
+infrastructure/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+
+# IDE and operating system
+.idea/
+.vscode/
+.DS_Store
