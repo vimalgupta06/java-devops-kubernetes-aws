@@ -1,5 +1,6 @@
-target
-.git
-.idea
+target/
+.git/
+.idea/
 *.log
-setting.xml
+settings.xml
+.DS_Store
