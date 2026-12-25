@@ -31,20 +31,26 @@ jobs:
           DB_USERNAME: test
           DB_PASSWORD: test
         run: mvn -B -f Java-Login-App/pom.xml test
+
       - name: Build Docker image
         run: docker build -t java-login-app:ci ./Java-Login-App
 
       - name: Verify WAR in Tomcat image
         run: docker run --rm --entrypoint test java-login-app:ci -s /usr/local/tomcat/webapps/ROOT.war
+
       - name: Start app and MySQL
         run: docker compose up -d --build --wait --wait-timeout 120
 
       - name: Check login page
         run: |
-          http_code=$(curl -sS --retry 10 --retry-delay 2 --retry-connrefused \
+          http_code=$(curl -sS --retry 10 --retry-delay 2 --retry-all-errors \
             --max-time 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/login)
           echo "GET /login: HTTP $http_code"
           test "$http_code" = 200
+
+      - name: Show app logs on failure
+        if: failure()
+        run: docker compose logs --tail 80 app | sed '/Using generated security password:/d'
 
       - name: Clean up CI containers
         if: always()
