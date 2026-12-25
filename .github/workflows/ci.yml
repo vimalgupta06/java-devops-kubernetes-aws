@@ -12,6 +12,9 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      DB_PASSWORD: ci-test
+      MYSQL_ROOT_PASSWORD: ci-root-test
     steps:
       - uses: actions/checkout@v7
 
@@ -33,4 +36,16 @@ jobs:
 
       - name: Verify WAR in Tomcat image
         run: docker run --rm --entrypoint test java-login-app:ci -s /usr/local/tomcat/webapps/ROOT.war
+      - name: Start app and MySQL
+        run: docker compose up -d --build --wait --wait-timeout 120
 
+      - name: Check login page
+        run: |
+          http_code=$(curl -sS --retry 10 --retry-delay 2 --retry-connrefused \
+            --max-time 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/login)
+          echo "GET /login: HTTP $http_code"
+          test "$http_code" = 200
+
+      - name: Clean up CI containers
+        if: always()
+        run: docker compose down --volumes
