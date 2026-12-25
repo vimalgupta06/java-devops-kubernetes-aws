@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-login
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: java-login
+  template:
+    metadata:
+      labels:
+        app: java-login
+    spec:
+      containers:
+        - name: app
+          image: java-login-app:k8s-v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_URL
+              value: "jdbc:mysql://db:3306/UserDB"
+            - name: DB_USERNAME
+              value: "appuser"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-credentials
+                  key: DB_PASSWORD
