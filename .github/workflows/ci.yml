@@ -28,3 +28,9 @@ jobs:
           DB_USERNAME: test
           DB_PASSWORD: test
         run: mvn -B -f Java-Login-App/pom.xml test
+     - name: Build Docker image
+        run: docker build -t java-login-app:ci ./Java-Login-App
+
+      - name: Verify WAR in Tomcat image
+        run: docker run --rm --entrypoint test java-login-app:ci -s /usr/local/tomcat/webapps/ROOT.war
+
